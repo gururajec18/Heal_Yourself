@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heal Yourself - Interactive Audio Visualizer</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="An interactive audio visualizer that syncs styling and graphics dynamically based on your music's genre and rhythm. Created by Gururaj Surampalli." />
+    <meta name="keywords" content="audio visualizer, web audio api, html5 canvas, music visualizer, dynamic theme, heal yourself" />
+    <meta name="author" content="Gururaj Surampalli" />
+  </head>
+  <body class="theme-soothing">
+    <!-- Dynamic Glowing Ambient Background Blobs -->
+    <div class="bg-blobs">
+      <div id="blob-1" class="blob"></div>
+      <div id="blob-2" class="blob"></div>
+    </div>
+
+    <!-- Top Brand Header -->
+    <header>
+      <h1 id="app-title">Heal Yourself</h1>
+      <p class="tagline">Interactive Sensory Audio Visualizer</p>
+      <p id="theme-caption">Breathe in, let go. Sync your mind with soothing frequencies.</p>
+    </header>
+
+    <!-- Main Dynamic Interface -->
+    <main class="app-container">
+      <!-- Main Visualizer and Upload Overlay -->
+      <section class="visualizer-wrapper" id="canvas-wrapper">
+        <canvas id="visualizer-canvas"></canvas>
+        
+        <!-- Drag & Drop Uploader Panel -->
+        <div class="upload-overlay" id="upload-overlay">
+          <div class="upload-box">
+            <!-- Upload Icon -->
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <h3>Upload your frequency</h3>
+            <p>Drag and drop a .mp3 song or browse local files to begin the visual synthesis</p>
+            <button class="upload-btn" id="upload-trigger-btn">Browse Files</button>
+            <input type="file" id="audio-file-input" accept="audio/mp3,audio/*" style="display: none;" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Glassmorphic Media Player Controls -->
+      <section class="controls-panel" id="player-controls">
+        
+        <!-- Left: Song Metadata & Genre Badge -->
+        <div class="track-info">
+          <div class="track-art" id="track-art-indicator">
+            <!-- CD Rotating Icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div class="track-details">
+            <h4 class="track-name" id="track-name">No track loaded</h4>
+            <p class="track-artist" id="track-artist">Select a song to play</p>
+            <span class="genre-badge" id="detected-genre-name">Ambient / Soothing</span>
+          </div>
+        </div>
+
+        <!-- Center: Playback Core (Timeline, Play Button) -->
+        <div class="player-core">
+          <div class="player-buttons">
+            <button class="btn-icon btn-play" id="play-pause-btn" disabled aria-label="Play/Pause">
+              <!-- Play Icon -->
+              <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <!-- Pause Icon (hidden by default) -->
+              <svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="timeline-container">
+            <span class="time-display time-current" id="time-current">0:00</span>
+            <input type="range" class="slider-timeline" id="timeline-slider" min="0" max="100" value="0" disabled />
+            <span class="time-display time-total" id="time-total">0:00</span>
+          </div>
+        </div>
+
+        <!-- Right: Audio Settings (Volume, Selectors, Reset) -->
+        <div class="settings-hub">
+          <div class="volume-wrapper">
+            <!-- Speaker Icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <input type="range" class="slider-volume" id="volume-slider" min="0" max="100" value="75" />
+          </div>
+
+          <div class="control-selectors">
+            <!-- Visualizer Dropdown -->
+            <div class="select-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                <path d="M22 12A10 10 0 0 0 12 2v10z" />
+              </svg>
+              <select class="custom-select" id="visualizer-mode-select">
+                <option value="mandala">Sacred Mandala</option>
+                <option value="aurora">Aurora Waves</option>
+                <option value="bars">Cyberpunk Bars</option>
+                <option value="particles">Cosmic Particles</option>
+              </select>
+            </div>
+
+            <!-- Theme / Genre Dropdown Override -->
+            <div class="select-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <select class="custom-select" id="genre-override-select">
+                <option value="auto">Auto-Detect Genre</option>
+                <option value="soothing">Ambient Theme</option>
+                <option value="pop">Neon Pop Theme</option>
+                <option value="rock">Charcoal Rock Theme</option>
+                <option value="hiphop">Velvet Velvet Theme</option>
+                <option value="classical">Regal Classical Theme</option>
+              </select>
+            </div>
+
+            <!-- Load another track button -->
+            <button class="btn-change-track" id="change-track-btn" style="display: none;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+              </svg>
+              Upload New
+            </button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Developer Credits Footer -->
+    <footer>
+      <p>Developed with passion by <strong>Gururaj Surampalli</strong> &copy; 2026</p>
+    </footer>
+
+    <!-- HTML Audio Element -->
+    <audio id="main-audio" style="display: none;"></audio>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
